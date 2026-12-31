@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Servis & Kendaraan — Coastal Beach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --shell: #F6F1E9;
+      --sand: #E8D8C3;
+      --driftwood: #C2B280;
+      --pebble: #A89F91;
+      --cocoa: #594637;
+      --cocoa-deep: #423328;
+      --muted: #6F5E4F;
+      --cloud: #FCF9F4;
+      --border: #CFC0AA;
+      --teal-muted: #4E727B;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Albert Sans", Arial, sans-serif;
+      background-color: var(--shell);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(232, 216, 195, 0.9), transparent 42%),
+        radial-gradient(circle at 88% 16%, rgba(194, 178, 128, 0.32), transparent 46%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%239b866d' stroke-opacity='0.2' stroke-width='1.25' stroke-linecap='round'%3E%3Cpath d='M18 36c10-12 24-12 34 0s24 12 34 0'/%3E%3Ccircle cx='168' cy='42' r='11' stroke-dasharray='3 4'/%3E%3Cpath d='M36 142l10-18 10 18z'/%3E%3Cpath d='M145 130c18 0 28 10 28 24-14 0-28-8-28-24z'/%3E%3Cpath d='M104 92c4-8 12-8 16 0'/%3E%3Cpath d='M184 188c-8-10-20-10-28 0'/%3E%3C/g%3E%3C/svg%3E");
+      color: var(--cocoa);
+      padding: 18px 18px 88px;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .wrap { max-width: 1280px; margin: 0 auto; position: relative; }
+    .doodle-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .doodle-bg svg { position: absolute; opacity: 0.22; }
+    .d-tl { top: 16px; left: 10px; width: 125px; }
+    .d-tr { top: 115px; right: 12px; width: 135px; }
+    .d-bl { bottom: 96px; left: 18px; width: 135px; }
+    .d-br { bottom: 110px; right: 20px; width: 130px; }
+    .wrap > * { position: relative; z-index: 1; }
+
+    header {
+      position: relative; overflow: hidden;
+      background: var(--cloud); border: 1px solid var(--border); border-radius: 24px;
+      padding: 18px 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; margin-bottom: 14px; box-shadow: 0 10px 26px rgba(89, 70, 55, 0.08);
+    }
+    header::after {
+      content: ""; position: absolute; right: -24px; top: -24px; width: 104px; height: 104px;
+      border-radius: 999px; border: 1.5px dashed rgba(168, 159, 145, 0.5); pointer-events: none;
+    }
+    .brand-row { display: flex; align-items: center; gap: 12px; }
+    h1 { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 2.15rem; font-weight: 600; line-height: 1; color: var(--cocoa-deep); }
+    .status { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .btn {
+      padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--sand); color: var(--cocoa-deep); font-weight: 700; font-size: 13px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--driftwood); transform: translateY(-1px); }
+    .btn-cocoa { background: var(--cocoa); color: var(--shell); border-color: var(--cocoa); }
+    .btn-teal { background: var(--teal-muted); color: var(--shell); border-color: var(--teal-muted); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    .tabs {
+      display: flex; gap: 8px; background: var(--cloud); border: 1px solid var(--border);
+      padding: 6px; border-radius: 999px; margin-bottom: 14px;
+    }
+    .tab {
+      flex: 1; border: none; background: transparent; color: var(--muted);
+      font-weight: 700; font-size: 14px; padding: 11px 16px; border-radius: 999px; cursor: pointer;
+    }
+    .tab.active { background: var(--cocoa); color: var(--shell); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .kpi { background: var(--sand); border: 1px solid var(--border); border-radius: 18px; padding: 13px 16px; }
+    .kpi .lbl { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.06em; }
+    .kpi .val { font-size: 1.45rem; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+    .card {
+      background: var(--cloud); border: 1px solid var(--border); border-radius: 24px;
+      padding: 18px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(89, 70, 55, 0.07);
+    }
+    .toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 14px; align-items: end; }
+    label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.05em; margin-bottom: 5px; }
+
+    input, select, textarea, .date-trigger {
+      width: 100%; padding: 9px 13px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--shell); color: var(--cocoa-deep);
+      font-family: inherit; font-size: 13.5px;
+    }
+    textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid rgba(194, 178, 128, 0.65); border-color: var(--cocoa); }
+    .date-trigger { display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 600; }
+
+    .km-hint {
+      margin-top: 6px; padding: 8px 12px; border-radius: 12px;
+      background: var(--sand); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12.5px;
+    }
+
+    /* Scroll vertikal di dalam kotak tabel agar header tetap freeze */
+    .table-wrap {
+      max-height: 62vh;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--cloud);
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: var(--cloud);
+      min-width: 820px;
+    }
+    th, td {
+      border-bottom: 1px solid #e7dccb;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      vertical-align: top;
+      box-shadow: none;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      background: var(--sand);
+      color: var(--cocoa-deep);
+      text-align: left;
+      font-size: 11.5px;
+      letter-spacing: 0.04em;
+      border-bottom: 1.5px solid var(--border);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #F5EFE4; }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .multiline-cell { white-space: pre-line; line-height: 1.5; }
+    .formula-tag { display: inline-block; font-size: 10.5px; font-weight: 700; color: var(--teal-muted); background: #E3ECEE; border-radius: 6px; padding: 1px 6px; margin-bottom: 3px; }
+
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid rgba(66, 51, 40, 0.14); }
+    .b-veh { background: #DDD4C7; color: #4A3B2F; }
+    .b-srv-oli { background: #C8D6D8; color: #2F4950; }
+    .b-srv-ringan { background: #D2DDD3; color: #364C3C; }
+    .b-srv-lain { background: #E4D6B8; color: #544226; }
+    .b-srv-spare { background: #D7C4B3; color: #513B2B; }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(66, 51, 40, 0.44); backdrop-filter: blur(2px);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 1500;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 580px; background: var(--cloud); border: 1px solid var(--border);
+      border-radius: 22px; padding: 20px; box-shadow: 0 18px 40px rgba(66, 51, 40, 0.25);
+      max-height: 92vh; overflow-y: auto;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .field { margin-bottom: 12px; }
+
+    .numpad {
+      margin-top: 8px; background: var(--sand); border: 1px solid var(--border);
+      border-radius: 16px; padding: 10px;
+    }
+    .numpad-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 8px;
+    }
+    .numpad-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .np-key {
+      border: 1px solid var(--border); background: var(--cloud); color: var(--cocoa-deep);
+      border-radius: 12px; padding: 10px 6px; font-weight: 700; font-size: 13.5px; cursor: pointer;
+    }
+    .np-key:hover { background: var(--driftwood); }
+    .np-key.accent { background: var(--cocoa); color: var(--shell); border-color: var(--cocoa); }
+
+    .cal-popover {
+      position: fixed; z-index: 2600; width: 300px; background: var(--cloud);
+      border: 1px solid var(--border); border-radius: 20px; padding: 12px;
+      display: none; box-shadow: 0 14px 32px rgba(66, 51, 40, 0.25);
+    }
+    .cal-popover.open { display: block; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 12px; }
+    .cal-day {
+      position: relative; border: 1px solid transparent; background: var(--shell);
+      color: var(--cocoa-deep); border-radius: 10px; padding: 7px 0; cursor: pointer; font-weight: 600;
+    }
+    .cal-day.has-log { background: #DFD2BE; border-color: var(--driftwood); font-weight: 700; }
+    .cal-day.has-log::after {
+      content: ""; position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%);
+      width: 6px; height: 6px; border-radius: 999px; background: var(--teal-muted);
+    }
+    .cal-day.selected { background: var(--cocoa); color: var(--shell); border-color: var(--cocoa); }
+    .cal-day.selected::after { background: var(--sand); }
+    .cal-day.empty { background: transparent; cursor: default; }
+    .cal-legend { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+    .cal-legend-chip { display: inline-flex; align-items: center; gap: 5px; }
+    .cal-legend-box { width: 12px; height: 12px; border-radius: 4px; background: #DFD2BE; border: 1px solid var(--driftwood); }
+    .icon-btn { width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--border); background: var(--shell); color: var(--cocoa-deep); font-weight: 700; cursor: pointer; }
+
+    .sticky-bar {
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+      width: min(760px, calc(100% - 24px)); background: var(--cocoa-deep); color: var(--shell);
+      border-radius: 999px; padding: 11px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 14px 30px rgba(66, 51, 40, 0.32); z-index: 1200; font-size: 13.5px;
+    }
+    .hidden { display: none; }
+    .toast { position: fixed; bottom: 78px; right: 18px; background: var(--cocoa); color: var(--shell); padding: 11px 16px; border-radius: 999px; font-size: 13px; z-index: 2800; }
+    pre.debug-box { margin-top: 12px; background: var(--sand); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 12px; max-height: 190px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <div class="doodle-bg" aria-hidden="true">
+    <svg class="d-tl" viewBox="0 0 140 140" fill="none" stroke="#8f7960" stroke-width="1.6" stroke-linecap="round">
+      <path d="M16 40c18-24 44-24 62 0s44 24 62 0" />
+      <circle cx="42" cy="84" r="16" stroke-dasharray="4 5" />
+      <path d="M90 76l16 14-16 14" />
+    </svg>
+    <svg class="d-tr" viewBox="0 0 140 140" fill="none" stroke="#7C9282" stroke-width="1.6" stroke-linecap="round">
+      <path d="M70 20c28 0 46 22 46 52-24 0-46-18-46-52z" />
+      <path d="M30 105c14-14 34-14 48 0" />
+    </svg>
+    <svg class="d-bl" viewBox="0 0 140 140" fill="none" stroke="#8f7960" stroke-width="1.6" stroke-linecap="round">
+      <path d="M22 92l26-44 26 44z" />
+      <circle cx="102" cy="54" r="12" />
+    </svg>
+    <svg class="d-br" viewBox="0 0 140 140" fill="none" stroke="#4E727B" stroke-width="1.5" stroke-linecap="round">
+      <path d="M18 68c16-18 36-18 52 0s36 18 52 0" />
+      <path d="M40 104h60" stroke-dasharray="6 6" />
+    </svg>
+  </div>
+
+  <div class="wrap">
+    <header>
+      <div class="brand-row">
+        <svg width="44" height="44" viewBox="0 0 42 42" aria-hidden="true">
+          <circle cx="21" cy="21" r="18" fill="#E8D8C3" stroke="#594637" stroke-width="1.4" />
+          <path d="M9 24c4-5 8-5 12 0s8 5 12 0" fill="none" stroke="#4E727B" stroke-width="2.4" stroke-linecap="round" />
+          <circle cx="21" cy="14" r="3.2" fill="#7C9282" />
+        </svg>
+        <div>
+          <h1>Servis &amp; Kendaraan</h1>
+          <div class="status" id="statusText">Menghubungkan ke Apps Script...</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" onclick="syncFromSheet()">↓ Sync dari Sheet</button>
+        <button type="button" class="btn btn-teal" onclick="syncToSheet()">↑ Sync ke Sheet <span id="qBadge"></span></button>
+        <button type="button" class="btn btn-cocoa" onclick="openEntryModal()">+ Input Pop-up</button>
+        <button type="button" class="btn btn-sm" onclick="toggleDebug()">Debug</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('Servis', this)">Servis</button>
+      <button class="tab" onclick="switchTab('LIFEPO4', this)">LIFEPO4</button>
+    </div>
+
+    <section class="card">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">TOTAL LOG</div><div class="val" id="kpiCount">0</div></div>
+        <div class="kpi"><div class="lbl">TOTAL BIAYA (RP)</div><div class="val" id="kpiCost">0</div></div>
+        <div class="kpi"><div class="lbl">KM / ODO TERAKHIR</div><div class="val" id="kpiKm">0</div></div>
+        <div class="kpi"><div class="lbl">PENDING QUEUE</div><div class="val" id="kpiQueue">0</div></div>
+      </div>
+
+      <div class="toolbar">
+        <div>
+          <label>CARI / FILTER</label>
+          <input id="searchInput" type="text" placeholder="Cari keterangan, note..." oninput="renderActiveTab()" />
+        </div>
+        <div>
+          <label>JENIS KENDARAAN</label>
+          <select id="fltVehicle" onchange="renderActiveTab()"><option value="">Semua Kendaraan</option></select>
+        </div>
+        <div>
+          <label>SERVIS</label>
+          <select id="fltService" onchange="renderActiveTab()"><option value="">Semua Servis</option></select>
+        </div>
+        <div>
+          <label>DARI TANGGAL</label>
+          <button type="button" class="date-trigger" id="fltFromBtn" onclick="openCalPopover(this,'fltFrom')">Semua</button>
+          <input type="hidden" id="fltFrom" />
+        </div>
+        <div>
+          <label>SAMPAI TANGGAL</label>
+          <button type="button" class="date-trigger" id="fltToBtn" onclick="openCalPopover(this,'fltTo')">Semua</button>
+          <input type="hidden" id="fltTo" />
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button type="button" class="btn" style="width:100%;" onclick="resetFilters()">Reset Filter</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead id="tblHead"></thead>
+          <tbody id="tblBody"></tbody>
+        </table>
+      </div>
+      <pre class="debug-box hidden" id="debugBox">Belum ada log Sync dari Sheet.</pre>
+    </section>
+  </div>
+
+  <div class="sticky-bar">
+    <div id="stickyMeta" style="font-weight:600;">Sheet: Servis • Queue: 0</div>
+    <button type="button" class="btn btn-sm" onclick="openEntryModal()">+ Input Pop-up</button>
+  </div>
+
+  <!-- POP-UP INPUT / EDIT -->
+  <div class="modal-bg" id="entryModal" onclick="if(event.target===this)closeEntryModal()">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div>
+          <div style="font-size:11px; font-weight:700; color:var(--muted); letter-spacing:0.06em;" id="modalSub">SYNC KE SHEET QUEUE</div>
+          <strong style="font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.6rem;" id="modalTitle">Input Servis</strong>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeEntryModal()">✕</button>
+      </div>
+      <form onsubmit="submitEntry(event)">
+        <div class="grid-2">
+          <div class="field">
+            <label>Sheet</label>
+            <select id="fSheet" onchange="renderModalFields()">
+              <option value="Servis">Servis</option>
+              <option value="LIFEPO4">LIFEPO4</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Tanggal</label>
+            <button type="button" class="date-trigger" id="fDateBtn" onclick="openCalPopover(this,'fDate')">—</button>
+            <input type="hidden" id="fDate" required />
+          </div>
+        </div>
+        <div id="dynamicFields"></div>
+
+        <!-- NUMPAD (sembunyi secara default) -->
+        <div class="numpad hidden" id="numpadBox">
+          <div class="numpad-head">
+            <span>NUMPAD • Target: <strong id="npTargetLabel">KM</strong></span>
+            <button type="button" class="btn btn-sm" onclick="toggleNumpad()">Sembunyikan</button>
+          </div>
+          <div class="numpad-grid">
+            <button type="button" class="np-key" onclick="npPress('7')">7</button>
+            <button type="button" class="np-key" onclick="npPress('8')">8</button>
+            <button type="button" class="np-key" onclick="npPress('9')">9</button>
+            <button type="button" class="np-key" onclick="npBack()">⌫</button>
+            <button type="button" class="np-key" onclick="npPress('4')">4</button>
+            <button type="button" class="np-key" onclick="npPress('5')">5</button>
+            <button type="button" class="np-key" onclick="npPress('6')">6</button>
+            <button type="button" class="np-key" onclick="npClear()">Clear</button>
+            <button type="button" class="np-key" onclick="npPress('1')">1</button>
+            <button type="button" class="np-key" onclick="npPress('2')">2</button>
+            <button type="button" class="np-key" onclick="npPress('3')">3</button>
+            <button type="button" class="np-key" onclick="npPress(',')">,</button>
+            <button type="button" class="np-key" onclick="npPress('0')">0</button>
+            <button type="button" class="np-key" onclick="npPress('00')">00</button>
+            <button type="button" class="np-key" onclick="npPress('000')">000</button>
+            <button type="button" class="np-key accent" onclick="npEnter()">↵</button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px;">
+          <button type="button" class="btn btn-sm" id="npToggleBtn" onclick="toggleNumpad()">Tampilkan Numpad</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn" onclick="closeEntryModal()">Batal</button>
+            <button type="submit" class="btn btn-cocoa" id="modalSubmitBtn">Masuk Antrean</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CUSTOM CALENDAR POPOVER -->
+  <div class="cal-popover" id="calPopover">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <button type="button" class="icon-btn" onclick="shiftMonth(-1)">‹</button>
+      <strong id="calMonthLabel" style="font-size:13.5px;"></strong>
+      <button type="button" class="icon-btn" onclick="shiftMonth(1)">›</button>
+    </div>
+    <div class="cal-grid" style="color:var(--muted); font-weight:700; margin-bottom:4px;">
+      <span>M</span><span>S</span><span>S</span><span>R</span><span>K</span><span>J</span><span>S</span>
+    </div>
+    <div class="cal-grid" id="calDays"></div>
+    <div class="cal-legend">
+      <span class="cal-legend-chip"><span class="cal-legend-box"></span> Ada log di sheet</span>
+      <button type="button" class="btn btn-sm" onclick="clearCalDate()">Hapus</button>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyeFjWkQch_gXv2OYDwF3FhfTLsWVMSm-MRHp_pOlTiFSOx--qIrPXDr0B1rl61iSrE/exec";
+    const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const STORE_KEY = "coastal_servis_v8";
+    const SERVIS_OPTIONS = [
+      "Servis ringan", "Ganti Ban", "Ganti Kampas", "Ganti oli",
+      "Ganti oli gardan", "Ganti sparepart", "Lain lain", "Spooring & Balancing", "STNK"
+    ];
+
+    let activeSheet = "Servis";
+    let dataBySheet = { Servis: [], LIFEPO4: [] };
+    let queue = loadStore().queue || [];
+    let editingRef = null;
+    let activeNumInput = null;
+    let calTarget = "fDate";
+    let calYear = 2026, calMonth = 11;
+
+    const fmtInt = (n) => Number(n || 0).toLocaleString("id-ID", { maximumFractionDigits: 0 });
+    const isFormula = (v) => typeof v === "string" && v.trim().startsWith("=");
+
+    function formatDotNumber(raw, allowDecimal = false) {
+      const s = String(raw ?? "");
+      if (s.trim().startsWith("=")) return s;
+      const cleaned = s.replace(/[^0-9,.-]/g, "");
+      if (!cleaned) return "";
+      const neg = cleaned.startsWith("-") ? "-" : "";
+      const body = cleaned.replace(/-/g, "");
+      if (!allowDecimal) {
+        const digits = body.replace(/[.,]/g, "");
+        return neg + (digits ? digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".") : "");
+      }
+      const parts = body.split(",");
+      const intPart = (parts[0] || "").replace(/\./g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      return parts.length > 1 ? `${neg}${intPart},${parts.slice(1).join("").replace(/[^0-9]/g, "")}` : `${neg}${intPart}`;
+    }
+
+    function formatMultiPriceInline(raw) {
+      return String(raw ?? "").split(/\r?\n/).map(line => {
+        const t = line.trim();
+        if (!t) return "";
+        if (t.startsWith("=")) return t;
+        return formatDotNumber(t, true);
+      }).join("\n");
+    }
+
+    function parseMultiPrice(raw) {
+      const lines = String(raw ?? "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const formulas = [];
+      const nums = lines.map(l => {
+        if (l.startsWith("=")) { formulas.push(l); return 0; }
+        return Number(l.replace(/\./g, "").replace(",", ".").replace(/[^0-9.-]/g, "")) || 0;
+      });
+      return { lines: nums, formulas, total: nums.reduce((a, b) => a + b, 0) };
+    }
+
+    function parseIntDot(raw) {
+      const s = String(raw ?? "").trim();
+      if (s.startsWith("=")) return s;
+      return Number(s.replace(/[^0-9-]/g, "")) || 0;
+    }
+
+    function parseDecDot(raw) {
+      const s = String(raw ?? "").trim();
+      if (s.startsWith("=")) return s;
+      return Number(s.replace(/\./g, "").replace(",", ".").replace(/[^0-9.-]/g, "")) || 0;
+    }
+
+    function todayIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    }
+    function parseDateToIso(val) {
+      if (!val) return "";
+      const s = String(val).trim();
+      const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (iso) return s;
+      const m = s.match(/^(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})$/);
+      if (m) {
+        const idx = MONTHS.findIndex(x => x.toLowerCase() === m[2].slice(0, 3).toLowerCase());
+        if (idx >= 0) return `${m[3]}-${String(idx+1).padStart(2,"0")}-${String(Number(m[1])).padStart(2,"0")}`;
+      }
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+      return "";
+    }
+    function formatIso(iso) {
+      if (!iso) return "Semua";
+      const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return m ? `${Number(m[3])} ${MONTHS[Number(m[2])-1]} ${m[1]}` : iso;
+    }
+    function serviceBadgeClass(srv) {
+      const s = String(srv || "").toLowerCase();
+      if (s.includes("oli")) return "b-srv-oli";
+      if (s.includes("ringan")) return "b-srv-ringan";
+      if (s.includes("spare") || s.includes("kampas") || s.includes("ban")) return "b-srv-spare";
+      return "b-srv-lain";
+    }
+    function loadStore() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch { return {}; } }
+    function saveStore() { localStorage.setItem(STORE_KEY, JSON.stringify({ dataBySheet, queue })); updateQueueUi(); }
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg; t.classList.remove("hidden");
+      clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add("hidden"), 2500);
+    }
+    function toggleDebug() { document.getElementById("debugBox").classList.toggle("hidden"); }
+    function updateQueueUi() {
+      document.getElementById("qBadge").textContent = queue.length ? `(${queue.length})` : "";
+      document.getElementById("kpiQueue").textContent = fmtInt(queue.length);
+      document.getElementById("stickyMeta").textContent = `Sheet: ${activeSheet} • Queue: ${queue.length}`;
+    }
+
+    function populateFilterOptions() {
+      const rows = dataBySheet.Servis || [];
+      const vehSel = document.getElementById("fltVehicle");
+      const srvSel = document.getElementById("fltService");
+      const curVeh = vehSel.value;
+      const curSrv = srvSel.value;
+      const vehicles = [...new Set(rows.map(r => String(r.kendaraan || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+      const services = [...new Set([...SERVIS_OPTIONS, ...rows.map(r => String(r.servis || "").trim()).filter(Boolean)])];
+      vehSel.innerHTML = `<option value="">Semua Kendaraan</option>` + vehicles.map(v => `<option value="${v}">${v}</option>`).join("");
+      srvSel.innerHTML = `<option value="">Semua Servis</option>` + services.map(s => `<option value="${s}">${s}</option>`).join("");
+      if (vehicles.includes(curVeh)) vehSel.value = curVeh;
+      if (services.includes(curSrv)) srvSel.value = curSrv;
+    }
+
+    function switchTab(name, btn) {
+      activeSheet = name;
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderActiveTab();
+    }
+    function resetFilters() {
+      setDateField("fltFrom", ""); setDateField("fltTo", "");
+      document.getElementById("fltVehicle").value = "";
+      document.getElementById("fltService").value = "";
+      document.getElementById("searchInput").value = "";
+      renderActiveTab();
+    }
+
+    function renderCellValue(val, formula, isMoney = false) {
+      if (isFormula(formula)) {
+        const display = val !== undefined && val !== null && String(val) !== "" ? `${isMoney ? fmtInt(val) : val}` : formula;
+        return `<span class="formula-tag">${formula}</span>\n${display}`;
+      }
+      if (isFormula(val)) return `<span class="formula-tag">${val}</span>`;
+      return val;
+    }
+
+    function renderActiveTab() {
+      populateFilterOptions();
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const fVeh = document.getElementById("fltVehicle").value;
+      const fSrv = document.getElementById("fltService").value;
+      const fFrom = document.getElementById("fltFrom").value;
+      const fTo = document.getElementById("fltTo").value;
+      const isServis = activeSheet === "Servis";
+      document.getElementById("fltVehicle").disabled = !isServis;
+      document.getElementById("fltService").disabled = !isServis;
+
+      const allRows = dataBySheet[activeSheet] || [];
+      const rows = allRows.map((r, idx) => ({ r, idx })).filter(({ r }) => {
+        if (isServis && fVeh && String(r.kendaraan || "").trim() !== fVeh) return false;
+        if (isServis && fSrv && String(r.servis || "").trim() !== fSrv) return false;
+        const iso = parseDateToIso(r.tanggal);
+        if (fFrom && (!iso || iso < fFrom)) return false;
+        if (fTo && (!iso || iso > fTo)) return false;
+        if (q && !JSON.stringify(r).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const head = document.getElementById("tblHead");
+      const body = document.getElementById("tblBody");
+      let totalCost = 0, lastKm = 0;
+
+      if (isServis) {
+        head.innerHTML = `<tr><th>TANGGAL</th><th>JENIS KENDARAAN</th><th class="num">KM</th><th>SERVIS</th><th>KETERANGAN</th><th class="num">HARGA</th><th>NOTE</th><th>EDIT</th></tr>`;
+        body.innerHTML = rows.length ? rows.map(({ r, idx }) => {
+          const parsed = parseMultiPrice(r.harga);
+          const hargaTotal = Number(r.hargaFormula ? 0 : parsed.total);
+          totalCost += hargaTotal;
+          const kmNum = Number(r.km || 0);
+          if (!isFormula(r.km) && kmNum > lastKm) lastKm = kmNum;
+          const kmCell = isFormula(r.km) ? renderCellValue("", r.km) : fmtInt(kmNum);
+          const hargaCell = isFormula(r.hargaFormula || r.harga)
+            ? renderCellValue(parsed.total || "", r.hargaFormula || r.harga, true)
+            : (parsed.lines.length > 1
+              ? `${parsed.lines.map(fmtInt).join("\n")}\nTotal: ${fmtInt(hargaTotal)}`
+              : (hargaTotal ? fmtInt(hargaTotal) : "—"));
+          return `<tr>
+            <td>${r.tanggal}</td>
+            <td><span class="badge b-veh">${r.kendaraan || "—"}</span></td>
+            <td class="num multiline-cell">${kmCell}</td>
+            <td><span class="badge ${serviceBadgeClass(r.servis)}">${r.servis || "Servis ringan"}</span></td>
+            <td class="multiline-cell">${r.keterangan || "—"}</td>
+            <td class="num multiline-cell">${hargaCell}</td>
+            <td class="multiline-cell">${r.note || "—"}</td>
+            <td><button type="button" class="btn btn-sm" onclick="openEditModal('${activeSheet}', ${idx})">Edit</button></td>
+          </tr>`;
+        }).join("") : `<tr><td colspan="8" style="text-align:center;color:var(--muted);">Tidak ada baris yang cocok dengan filter.</td></tr>`;
+      } else {
+        head.innerHTML = `<tr><th>TANGGAL</th><th class="num">ODO</th><th class="num">BAT %</th><th class="num">VOLT</th><th>EDIT</th></tr>`;
+        body.innerHTML = rows.length ? rows.map(({ r, idx }) => {
+          const odoNum = Number(r.odo || 0);
+          if (!isFormula(r.odo) && odoNum > lastKm) lastKm = odoNum;
+          return `<tr>
+            <td>${r.tanggal}</td>
+            <td class="num multiline-cell">${isFormula(r.odo) ? renderCellValue("", r.odo) : fmtInt(odoNum)}</td>
+            <td class="num">${isFormula(r.bat) ? renderCellValue("", r.bat) : `${fmtInt(r.bat)}%`}</td>
+            <td class="num">${isFormula(r.volt) ? renderCellValue("", r.volt) : `${r.volt} V`}</td>
+            <td><button type="button" class="btn btn-sm" onclick="openEditModal('${activeSheet}', ${idx})">Edit</button></td>
+          </tr>`;
+        }).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Tidak ada baris LIFEPO4.</td></tr>`;
+      }
+
+      document.getElementById("kpiCount").textContent = fmtInt(rows.length);
+      document.getElementById("kpiCost").textContent = `Rp ${fmtInt(totalCost)}`;
+      document.getElementById("kpiKm").textContent = fmtInt(lastKm);
+      updateQueueUi();
+    }
+
+    function bindDotInput(id, allowDecimal = false, isMulti = false) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("focus", () => {
+        activeNumInput = el;
+        document.getElementById("npTargetLabel").textContent = el.dataset.label || id;
+      });
+      el.addEventListener("input", () => {
+        el.value = isMulti ? formatMultiPriceInline(el.value) : formatDotNumber(el.value, allowDecimal);
+        try { el.setSelectionRange(el.value.length, el.value.length); } catch {}
+      });
+    }
+
+    function toggleNumpad() {
+      const box = document.getElementById("numpadBox");
+      const btn = document.getElementById("npToggleBtn");
+      const isHidden = box.classList.toggle("hidden");
+      btn.textContent = isHidden ? "Tampilkan Numpad" : "Sembunyikan Numpad";
+    }
+    function npPress(ch) {
+      if (!activeNumInput) return;
+      const el = activeNumInput;
+      if (el.tagName === "TEXTAREA") {
+        const lines = el.value.split("\n");
+        const last = lines[lines.length - 1] || "";
+        lines[lines.length - 1] = formatDotNumber(last + ch, true);
+        el.value = lines.join("\n");
+      } else {
+        el.value = formatDotNumber(el.value + ch, el.dataset.dec === "1");
+      }
+      el.dispatchEvent(new Event("input"));
+    }
+    function npBack() {
+      if (!activeNumInput) return;
+      activeNumInput.value = activeNumInput.value.slice(0, -1);
+      activeNumInput.dispatchEvent(new Event("input"));
+    }
+    function npClear() {
+      if (!activeNumInput) return;
+      activeNumInput.value = "";
+      activeNumInput.dispatchEvent(new Event("input"));
+    }
+    function npEnter() {
+      if (!activeNumInput) return;
+      if (activeNumInput.tagName === "TEXTAREA") {
+        activeNumInput.value += "\n";
+        activeNumInput.dispatchEvent(new Event("input"));
+      }
+    }
+
+    function getLastKmForVehicle(vehName) {
+      const target = String(vehName || "").trim().toLowerCase();
+      if (!target) return null;
+      const matches = (dataBySheet.Servis || [])
+        .filter(r => String(r.kendaraan || "").trim().toLowerCase() === target && !isFormula(r.km) && Number(r.km || 0) > 0);
+      if (!matches.length) return null;
+      matches.sort((a, b) => (Number(b.rowNum || 0) - Number(a.rowNum || 0)) || (Number(b.km || 0) - Number(a.km || 0)));
+      return matches[0];
+    }
+    function updateVehicleKmHint() {
+      const inp = document.getElementById("sKendaraan");
+      const hint = document.getElementById("vehKmHint");
+      if (!inp || !hint) return;
+      const last = getLastKmForVehicle(inp.value);
+      if (!last) { hint.innerHTML = `<span>KM terakhir kendaraan: <strong>—</strong></span>`; return; }
+      hint.innerHTML = `<span>KM terakhir <strong>${last.kendaraan}</strong>: <strong>${fmtInt(last.km)} km</strong> (${last.tanggal})</span><button type="button" class="btn btn-sm" onclick="applyLastKm(${Number(last.km)})">Pakai KM</button>`;
+    }
+    function applyLastKm(km) {
+      const el = document.getElementById("sKm");
+      if (el) { el.value = formatDotNumber(km, false); el.dispatchEvent(new Event("input")); }
+    }
+
+    function openEntryModal() {
+      editingRef = null;
+      document.getElementById("numpadBox").classList.add("hidden");
+      document.getElementById("npToggleBtn").textContent = "Tampilkan Numpad";
+      document.getElementById("modalSub").textContent = "SYNC KE SHEET QUEUE (APPEND)";
+      document.getElementById("modalSubmitBtn").textContent = "Masuk Antrean";
+      document.getElementById("fSheet").value = activeSheet;
+      setDateField("fDate", todayIso());
+      renderModalFields();
+      document.getElementById("entryModal").classList.add("open");
+    }
+
+    function openEditModal(sheet, index) {
+      const row = (dataBySheet[sheet] || [])[index];
+      if (!row) return;
+      editingRef = { sheet, index, rowNum: row.rowNum || null };
+      document.getElementById("numpadBox").classList.add("hidden");
+      document.getElementById("npToggleBtn").textContent = "Tampilkan Numpad";
+      document.getElementById("modalSub").textContent = row.rowNum ? `EDIT BARIS SHEET #${row.rowNum}` : "EDIT ANTREAN";
+      document.getElementById("modalSubmitBtn").textContent = "Simpan Edit ke Queue";
+      document.getElementById("fSheet").value = sheet;
+      setDateField("fDate", parseDateToIso(row.tanggal) || todayIso());
+      renderModalFields(row);
+      document.getElementById("entryModal").classList.add("open");
+    }
+
+    function closeEntryModal() {
+      editingRef = null;
+      document.getElementById("entryModal").classList.remove("open");
+    }
+
+    function renderModalFields(prefill = null) {
+      const s = document.getElementById("fSheet").value;
+      document.getElementById("modalTitle").textContent = `${prefill ? "Edit" : "Input"} ${s}`;
+      const wrap = document.getElementById("dynamicFields");
+
+      if (s === "Servis") {
+        const vehList = [...new Set(["Vario","Avanza","Beat","Visto", ...(dataBySheet.Servis || []).map(r => String(r.kendaraan || "").trim()).filter(Boolean)])];
+        wrap.innerHTML = `
+          <div class="grid-2">
+            <div class="field">
+              <label>Jenis Kendaraan</label>
+              <input id="sKendaraan" list="vehList" oninput="updateVehicleKmHint()" onchange="updateVehicleKmHint()" required />
+              <datalist id="vehList">${vehList.map(v => `<option value="${v}">`).join("")}</datalist>
+              <div class="km-hint" id="vehKmHint"><span>KM terakhir kendaraan: <strong>—</strong></span></div>
+            </div>
+            <div class="field">
+              <label>KM (pemisah .)</label>
+              <input id="sKm" type="text" data-label="KM" data-dec="0" />
+            </div>
+          </div>
+          <div class="field"><label>Servis (Dropdown)</label><select id="sServis" required>${SERVIS_OPTIONS.map(o => `<option value="${o}">${o}</option>`).join("")}</select></div>
+          <div class="field"><label>Keterangan (Multi-baris / Formula =...)</label><textarea id="sKet" rows="2"></textarea></div>
+          <div class="grid-2">
+            <div class="field"><label>Harga / Baris (pemisah .)</label><textarea id="sHarga" rows="3" data-label="Harga"></textarea></div>
+            <div class="field"><label>NOTE (Multi-baris / Formula =...)</label><textarea id="sNote" rows="3"></textarea></div>
+          </div>
+        `;
+        bindDotInput("sKm", false, false);
+        bindDotInput("sHarga", true, true);
+        activeNumInput = document.getElementById("sHarga");
+        document.getElementById("npTargetLabel").textContent = "Harga";
+
+        if (prefill) {
+          sKendaraan.value = prefill.kendaraan || "";
+          sKm.value = isFormula(prefill.km) ? prefill.km : formatDotNumber(prefill.km || "", false);
+          sServis.value = SERVIS_OPTIONS.includes(prefill.servis) ? prefill.servis : "Servis ringan";
+          sKet.value = prefill.keterangan || "";
+          sHarga.value = formatMultiPriceInline(prefill.hargaFormula || prefill.harga || "");
+          sNote.value = prefill.note || "";
+          updateVehicleKmHint();
+        }
+      } else {
+        wrap.innerHTML = `
+          <div class="grid-3">
+            <div class="field"><label>Odo (pemisah .)</label><input id="lOdo" type="text" data-label="Odo" data-dec="0" required /></div>
+            <div class="field"><label>Bat %</label><input id="lBat" type="text" data-label="Bat %" data-dec="0" required /></div>
+            <div class="field"><label>Volt (koma)</label><input id="lVolt" type="text" data-label="Volt" data-dec="1" required /></div>
+          </div>
+        `;
+        bindDotInput("lOdo", false, false);
+        bindDotInput("lBat", false, false);
+        bindDotInput("lVolt", true, false);
+        activeNumInput = document.getElementById("lOdo");
+        document.getElementById("npTargetLabel").textContent = "Odo";
+
+        if (prefill) {
+          lOdo.value = isFormula(prefill.odo) ? prefill.odo : formatDotNumber(prefill.odo || "", false);
+          lBat.value = isFormula(prefill.bat) ? prefill.bat : formatDotNumber(prefill.bat || "", false);
+          lVolt.value = isFormula(prefill.volt) ? prefill.volt : String(prefill.volt ?? "").replace(".", ",");
+        }
+      }
+    }
+
+    function submitEntry(e) {
+      e.preventDefault();
+      const s = document.getElementById("fSheet").value;
+      const tanggal = formatIso(document.getElementById("fDate").value || todayIso());
+      const prevRowNum = editingRef?.rowNum || null;
+      let row = { tanggal, rowNum: prevRowNum, _pending: true };
+
+      if (s === "Servis") {
+        const kmVal = sKm.value.trim();
+        const p = parseMultiPrice(sHarga.value);
+        const hargaFormula = p.formulas.length ? p.formulas.join("\n") : "";
+        row = {
+          ...row,
+          kendaraan: sKendaraan.value.trim(),
+          km: isFormula(kmVal) ? kmVal : parseIntDot(kmVal),
+          servis: sServis.value,
+          keterangan: sKet.value.trim(),
+          harga: hargaFormula ? hargaFormula : (p.lines.length > 1 ? p.lines.join("\n") : p.total),
+          hargaFormula,
+          note: sNote.value.trim()
+        };
+      } else {
+        const odoVal = lOdo.value.trim();
+        const batVal = lBat.value.trim();
+        const voltVal = lVolt.value.trim();
+        row = {
+          ...row,
+          odo: isFormula(odoVal) ? odoVal : parseIntDot(odoVal),
+          bat: isFormula(batVal) ? batVal : parseIntDot(batVal),
+          volt: isFormula(voltVal) ? voltVal : parseDecDot(voltVal)
+        };
+      }
+
+      dataBySheet[s] = dataBySheet[s] || [];
+      if (editingRef && editingRef.sheet === s && dataBySheet[s][editingRef.index]) {
+        dataBySheet[s][editingRef.index] = row;
+        queue.unshift({ action: prevRowNum ? "update" : "append", rowNum: prevRowNum, sheet: s, row });
+      } else {
+        dataBySheet[s].unshift(row);
+        queue.unshift({ action: "append", sheet: s, row });
+      }
+
+      saveStore();
+      activeSheet = s;
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.textContent.trim() === s));
+      renderActiveTab();
+      closeEntryModal();
+      showToast("Masuk queue");
+    }
+
+    function setDateField(id, iso) {
+      document.getElementById(id).value = iso || "";
+      const map = { fDate: "fDateBtn", fltFrom: "fltFromBtn", fltTo: "fltToBtn" };
+      if (map[id]) document.getElementById(map[id]).textContent = formatIso(iso);
+      if (id === "fltFrom" || id === "fltTo") renderActiveTab();
+    }
+    function openCalPopover(btn, target) {
+      calTarget = target;
+      const cur = document.getElementById(target).value || todayIso();
+      const [y, m] = cur.split("-").map(Number);
+      calYear = y; calMonth = m - 1;
+      renderCal();
+      const pop = document.getElementById("calPopover");
+      const r = btn.getBoundingClientRect();
+      pop.style.left = Math.min(window.innerWidth - 312, Math.max(8, r.left)) + "px";
+      pop.style.top = Math.min(window.innerHeight - 310, r.bottom + 6) + "px";
+      pop.classList.add("open");
+    }
+    function shiftMonth(d) { calMonth += d; if (calMonth < 0) { calMonth = 11; calYear--; } if (calMonth > 11) { calMonth = 0; calYear++; } renderCal(); }
+    function clearCalDate() { setDateField(calTarget, ""); document.getElementById("calPopover").classList.remove("open"); }
+    function getSheetDateCounts() {
+      const map = {};
+      (dataBySheet[activeSheet] || []).forEach(r => {
+        const iso = parseDateToIso(r.tanggal);
+        if (iso) map[iso] = (map[iso] || 0) + 1;
+      });
+      return map;
+    }
+    function renderCal() {
+      document.getElementById("calMonthLabel").textContent = `${MONTHS[calMonth]} ${calYear}`;
+      const first = (new Date(calYear, calMonth, 1).getDay() + 6) % 7;
+      const total = new Date(calYear, calMonth + 1, 0).getDate();
+      const active = document.getElementById(calTarget).value;
+      const logCounts = getSheetDateCounts();
+      let html = "";
+      for (let i = 0; i < first; i++) html += `<div class="cal-day empty"></div>`;
+      for (let d = 1; d <= total; d++) {
+        const iso = `${calYear}-${String(calMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+        const cnt = logCounts[iso] || 0;
+        const cls = ["cal-day", cnt ? "has-log" : "", iso === active ? "selected" : ""].filter(Boolean).join(" ");
+        html += `<button type="button" class="${cls}" title="${cnt ? `${cnt} log di sheet` : ""}" onclick="pickDate('${iso}')">${d}</button>`;
+      }
+      document.getElementById("calDays").innerHTML = html;
+    }
+    function pickDate(iso) { setDateField(calTarget, iso); document.getElementById("calPopover").classList.remove("open"); }
+    document.addEventListener("click", (e) => {
+      const pop = document.getElementById("calPopover");
+      if (pop.classList.contains("open") && !pop.contains(e.target) && !e.target.closest(".date-trigger")) pop.classList.remove("open");
+    });
+
+    function fetchJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cb = "cb_" + Math.random().toString(36).slice(2);
+        const s = document.createElement("script");
+        window[cb] = (data) => { delete window[cb]; s.remove(); resolve(data); };
+        s.onerror = () => { delete window[cb]; s.remove(); reject(new Error("JSONP gagal")); };
+        s.src = `${url}${url.includes("?") ? "&" : "?"}callback=${cb}`;
+        document.body.appendChild(s);
+      });
+    }
+
+    function extractRows(res, name) {
+      const container = res?.sheets || res?.data || res;
+      const raw = container?.[name] || container?.[name.toLowerCase()] || [];
+      if (!Array.isArray(raw)) return [];
+      return raw.map((r) => {
+        if (Array.isArray(r)) {
+          if (name === "Servis") return { tanggal: r[0]||"", kendaraan: r[1]||"", km: r[2]||0, servis: r[3]||"", keterangan: r[4]||"", harga: r[5]||0, note: r[6]||"" };
+          return { tanggal: r[0]||"", odo: r[1]||0, bat: r[2]||0, volt: r[3]||0 };
+        }
+        return r;
+      });
+    }
+
+    async function syncFromSheet() {
+      const dbg = document.getElementById("debugBox");
+      const status = document.getElementById("statusText");
+      let res = null;
+      try {
+        const txt = await fetch(`${API_URL}?action=all&t=${Date.now()}`, { cache: "no-store" }).then(r => r.text());
+        dbg.textContent = txt.slice(0, 4000);
+        res = JSON.parse(txt);
+      } catch {
+        try {
+          res = await fetchJsonp(`${API_URL}?action=all&t=${Date.now()}`);
+          dbg.textContent = JSON.stringify(res, null, 2).slice(0, 4000);
+        } catch (err) {
+          dbg.textContent = String(err);
+          status.textContent = "Gagal Sync dari Sheet (klik Debug)";
+          return;
+        }
+      }
+      ["Servis", "LIFEPO4"].forEach((name) => {
+        const rows = extractRows(res, name);
+        const pending = (dataBySheet[name] || []).filter(r => r._pending);
+        dataBySheet[name] = [...pending, ...rows];
+      });
+      saveStore(); renderActiveTab();
+      const total = ["Servis", "LIFEPO4"].reduce((a, k) => a + (dataBySheet[k]?.length || 0), 0);
+      status.textContent = `Synced dari Sheet (${total} baris)`;
+      showToast("Sync dari Sheet selesai");
+    }
+
+    async function syncToSheet() {
+      if (!queue.length) { showToast("Queue kosong"); return; }
+      const rem = [];
+      for (const item of queue) {
+        try {
+          const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(item) }).then(r => r.json());
+          if (!res || !res.ok) rem.push(item);
+        } catch { rem.push(item); }
+      }
+      queue = rem; saveStore();
+      await syncFromSheet();
+      showToast("Sync ke Sheet selesai");
+    }
+
+    const cached = loadStore().dataBySheet;
+    if (cached) dataBySheet = { Servis: [], LIFEPO4: [], ...cached };
+    setDateField("fDate", todayIso());
+    renderActiveTab();
+    syncFromSheet();
+  </script>
+</body>
+</html>
